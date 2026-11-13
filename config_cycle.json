@@ -1,0 +1,7 @@
+{
+  "package_name": "A",
+  "repo_path": "test_repo_cycle.txt",
+  "mode": "test",
+  "output_image_path": "cycle.png",
+  "ascii_tree_path": "cycle.txt"
+}

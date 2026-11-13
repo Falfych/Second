@@ -1,6 +1,6 @@
 {
   "package_name": "flask",
-  "repo_path": "https://github.com",
+  "repo_path": "https://pypi.org",
   "mode": "online",
   "output_image_path": "output_graph.png",
   "ascii_tree_path": "ascii_tree.txt"

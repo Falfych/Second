@@ -1,0 +1,7 @@
+{
+  "package_name": "A",
+  "repo_path": "test_repo_tree.txt",
+  "mode": "test",
+  "output_image_path": "tree.png",
+  "ascii_tree_path": "tree.txt"
+}
