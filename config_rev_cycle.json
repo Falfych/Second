@@ -1,0 +1,8 @@
+{
+  "package_name": "D",
+  "repo_path": "test_repo_cycle.txt",
+  "mode": "test",
+  "reverse": true,
+  "output_image_path": "rev_cycle.png",
+  "ascii_tree_path": "rev_cycle.txt"
+}

@@ -1,0 +1,8 @@
+{
+  "package_name": "E",
+  "repo_path": "test_repo_tree.txt",
+  "mode": "test",
+  "reverse": true,
+  "output_image_path": "rev_tree.png",
+  "ascii_tree_path": "rev_tree.txt"
+}

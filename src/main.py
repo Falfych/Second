@@ -1,11 +1,9 @@
 import os
 import sys
 import ssl
-import time
 import json
 import urllib.request
 from collections import deque
-
 
 REQUIRED_FIELDS = [
     "package_name",
@@ -65,8 +63,7 @@ def fetch_online_deps(package_name: str, base_url: str) -> list:
     ctx.verify_mode = ssl.CERT_NONE
 
     try:
-        time.sleep(0.1)
-        headers = {"User-Agent": "Python-urllib/3.9"}
+        headers = {"User-Agent": "Mozilla/5.0"}
         req = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(req, timeout=10, context=ctx) as resp:
             data = json.loads(resp.read().decode("utf-8"))
@@ -82,8 +79,6 @@ def fetch_online_deps(package_name: str, base_url: str) -> list:
             if name and name not in deps:
                 deps.append(name)
     return deps
-
-
 
 
 def load_test_repo(file_path: str) -> dict:
@@ -104,13 +99,26 @@ def load_test_repo(file_path: str) -> dict:
     return repo
 
 
-def get_package_deps(pkg: str, config: dict, test_repo: dict) -> list:
+def invert_test_repo(repo: dict) -> dict:
+    inverted = {}
+    for pkg, deps in repo.items():
+        if pkg not in inverted:
+            inverted[pkg] = []
+        for dep in deps:
+            if dep not in inverted:
+                inverted[dep] = []
+            if pkg not in inverted[dep]:
+                inverted[dep].append(pkg)
+    return inverted
+
+
+def get_package_deps(pkg: str, config: dict, repo_data: dict) -> list:
     if config["mode"] == TEST_MODE:
-        return test_repo.get(pkg, [])
+        return repo_data.get(pkg, [])
     return fetch_online_deps(pkg, config["repo_path"])
 
 
-def build_graph_bfs(start_pkg: str, config: dict, test_repo: dict):
+def build_graph_bfs(start_pkg: str, config: dict, repo_data: dict):
     graph = {}
     cycles = []
     visited = {start_pkg}
@@ -120,7 +128,7 @@ def build_graph_bfs(start_pkg: str, config: dict, test_repo: dict):
         current = queue.popleft()
         if config["mode"] == ONLINE_MODE:
             print(f"Загрузка метаданных: {current}...")
-        deps = get_package_deps(current, config, test_repo)
+        deps = get_package_deps(current, config, repo_data)
         graph[current] = deps
         for dep in deps:
             if dep not in visited:
@@ -133,11 +141,13 @@ def build_graph_bfs(start_pkg: str, config: dict, test_repo: dict):
     return graph, cycles
 
 
-def print_graph_result(start_pkg: str, graph: dict, cycles: list):
-    print(f"=== Граф зависимостей (BFS) для '{start_pkg}' ===")
+def print_graph_result(start_pkg: str, graph: dict, cycles: list, rev: bool):
+    title = "Обратные зависимости" if rev else "Граф зависимостей"
+    arrow = "<-" if rev else "->"
+    print(f"=== {title} (BFS) для '{start_pkg}' ===")
     for pkg, deps in graph.items():
         deps_str = ", ".join(deps) if deps else "(нет)"
-        print(f"  {pkg} -> {deps_str}")
+        print(f"  {pkg} {arrow} {deps_str}")
     if cycles:
         print("\nОбнаружены повторные/циклические связи:")
         for cycle in cycles:
@@ -150,13 +160,19 @@ def main():
     config_data = load_config(config_file)
     validate_config(config_data)
 
-    test_repo = {}
+    is_reverse = bool(config_data.get("reverse", False))
+    if is_reverse and config_data["mode"] == ONLINE_MODE:
+        print("Ошибка: Обратные зависимости доступны только в режиме test.")
+        sys.exit(1)
+
+    repo_data = {}
     if config_data["mode"] == TEST_MODE:
-        test_repo = load_test_repo(config_data["repo_path"])
+        raw_repo = load_test_repo(config_data["repo_path"])
+        repo_data = invert_test_repo(raw_repo) if is_reverse else raw_repo
 
     start_pkg = config_data["package_name"]
-    graph, cycles = build_graph_bfs(start_pkg, config_data, test_repo)
-    print_graph_result(start_pkg, graph, cycles)
+    graph, cycles = build_graph_bfs(start_pkg, config_data, repo_data)
+    print_graph_result(start_pkg, graph, cycles, is_reverse)
 
 
 if __name__ == "__main__":
