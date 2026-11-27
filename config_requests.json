@@ -1,0 +1,7 @@
+{
+  "package_name": "requests",
+  "repo_path": "https://pypi.org",
+  "mode": "online",
+  "output_image_path": "requests_graph.svg",
+  "ascii_tree_path": "true"
+}

@@ -2,6 +2,6 @@
   "package_name": "flask",
   "repo_path": "https://pypi.org",
   "mode": "online",
-  "output_image_path": "output_graph.png",
-  "ascii_tree_path": "ascii_tree.txt"
+  "output_image_path": "flask_graph.svg",
+  "ascii_tree_path": "true"
 }

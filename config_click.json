@@ -1,0 +1,7 @@
+{
+  "package_name": "click",
+  "repo_path": "https://pypi.org",
+  "mode": "online",
+  "output_image_path": "click_graph.svg",
+  "ascii_tree_path": "true"
+}
